@@ -70,6 +70,17 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.NotificationTest" />
 
+        <activity
+            android:name=".ClickTestActivity"
+            android:exported="true"
+            android:label="Click Test"
+            android:theme="@style/Theme.NotificationTest">
+            <intent-filter>
+                <action android:name="com.hyundaiht.fcmtest.V2_TEST_CLICK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".CallActionReceiver"
             android:exported="false">
