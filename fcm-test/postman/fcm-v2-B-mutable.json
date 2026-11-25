@@ -8,11 +8,8 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": { "raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send", "protocol": "https", "host": ["fcm", "googleapis", "com"], "path": ["v1", "projects", "{{project_id}}", "messages:send"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": false,\n        \"notification\": { \"title\": \"[B1] mutable=false\", \"body\": \"GMS Core 직접 표시. onNotificationReceived 미호출 기대\" }\n      }\n    }\n  }\n}"
-            }
+            "url": { "raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send", "host": ["fcm", "googleapis", "com"], "path": ["v1", "projects", "{{project_id}}", "messages:send"] },
+            "body": { "mode": "raw", "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": false,\n        \"notification\": { \"title\": \"[B1] mutable=false\", \"body\": \"GMS Core 직접 표시. onNotificationReceived 미호출 기대\" }\n      }\n    }\n  }\n}" }
           }
         },
         {
@@ -21,46 +18,34 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": { "raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send", "host": ["fcm", "googleapis", "com"], "path": ["v1", "projects", "{{project_id}}", "messages:send"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"notification\": { \"title\": \"[B2] 서버 fallback\", \"body\": \"앱 렌더 성공시 이 문구 대신 앱 알림이 보임\" }\n      }\n    }\n  }\n}"
-            }
+            "body": { "mode": "raw", "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"notification\": { \"title\": \"[B2] 서버 fallback\", \"body\": \"앱 렌더 성공시 이 문구 대신 앱 알림이 보임\" }\n      }\n    }\n  }\n}" }
           }
         },
         {
-          "name": "b3_suppress",
+          "name": "B3 suppress",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": { "raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send", "host": ["fcm", "googleapis", "com"], "path": ["v1", "projects", "{{project_id}}", "messages:send"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"data\": { \"test_case\": \"b3\" },\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"notification\": { \"title\": \"[B3] suppress 테스트\", \"body\": \"앱이 suppress() 반환시 미표시되어야 함\" }\n      }\n    }\n  }\n}"
-            }
+            "body": { "mode": "raw", "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"data\": { \"test_case\": \"b3\" },\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"notification\": { \"title\": \"[B3] suppress 테스트\", \"body\": \"앱이 suppress() 반환시 미표시되어야 함\" }\n      }\n    }\n  }\n}" }
           }
         },
         {
-          "name": "b4_timeout",
+          "name": "B4 timeout",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": { "raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send", "host": ["fcm", "googleapis", "com"], "path": ["v1", "projects", "{{project_id}}", "messages:send"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"data\": { \"test_case\": \"b4\" },\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"notification\": { \"title\": \"[B4] 타임아웃 fallback\", \"body\": \"앱이 20초 내 미응답시 GMS가 이 내용으로 표시\" }\n      }\n    }\n  }\n}"
-            }
+            "body": { "mode": "raw", "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"data\": { \"test_case\": \"b4\" },\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"notification\": { \"title\": \"[B4] 타임아웃 fallback\", \"body\": \"앱이 20초 내 미응답시 GMS가 이 내용으로 표시\" }\n      }\n    }\n  }\n}" }
           }
         },
         {
-          "name": "b5_use_as_v1_data_true",
+          "name": "B5 use_as_v1_data_true",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": { "raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send", "host": ["fcm", "googleapis", "com"], "path": ["v1", "projects", "{{project_id}}", "messages:send"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"data\": { \"test_case\": \"b5\", \"hint\": \"use_as_v1_data_message=true\" },\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"use_as_v1_data_message\": true,\n        \"notification\": { \"title\": \"[B5] v1 data 변환\", \"body\": \"v1 클라이언트에는 데이터 메시지로 전달 기대\" }\n      }\n    }\n  }\n}"
-            }
+            "body": { "mode": "raw", "raw": "{\n  \"message\": {\n    \"token\": \"{{device_token}}\",\n    \"android_v2\": {\n      \"ttl\": \"3600s\",\n      \"data\": { \"test_case\": \"b5\", \"hint\": \"use_as_v1_data_message=true\" },\n      \"remote_notification\": {\n        \"mutable_content\": true,\n        \"use_as_v1_data_message\": true,\n        \"notification\": { \"title\": \"[B5] v1 data 변환\", \"body\": \"v1 클라이언트에는 데이터 메시지로 전달 기대\" }\n      }\n    }\n  }\n}" }
           }
         }
       ]
