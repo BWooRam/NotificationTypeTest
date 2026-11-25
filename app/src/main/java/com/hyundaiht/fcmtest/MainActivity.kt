@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.messaging.FirebaseMessaging
 import com.hyundaiht.fcmtest.manager.PushNotificationManager
 import com.hyundaiht.fcmtest.ui.TextWithButton
@@ -44,10 +45,12 @@ class MainActivity : ComponentActivity() {
 
     private var fcmToken by mutableStateOf<String?>(null)
     private var isFetchingToken by mutableStateOf(false)
+    private var fcmFid by mutableStateOf<String?>(null)
 
     override fun onStart() {
         super.onStart()
         fetchFcmToken()
+        fetchFcmFid()
     }
 
     private val requestNotificationPermission =
@@ -112,6 +115,30 @@ class MainActivity : ComponentActivity() {
                                 ) {
                                     Text("복사")
                                 }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = "Firebase Installation ID (FID)",
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                modifier = Modifier.padding(top = 4.dp),
+                                text = fcmFid ?: "FID을 가져오지 못했습니다. 갱신 버튼을 눌러주세요.",
+                                fontSize = 12.sp
+                            )
+                            Button(
+                                onClick = { copyFidToClipboard() },
+                                enabled = !fcmFid.isNullOrBlank()
+                            ) {
+                                Text("복사")
                             }
                         }
 
@@ -190,6 +217,29 @@ class MainActivity : ComponentActivity() {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("FCM Token", token))
         Toast.makeText(this, "토큰이 복사되었습니다.", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun fetchFcmFid() {
+        FirebaseInstallations.getInstance().id.addOnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                fcmFid = null
+                Log.d(tag, "Fetching Firebase Installation ID failed: ${task.exception}")
+                return@addOnCompleteListener
+            }
+            fcmFid = task.result
+            Log.d(tag, "Fetching Firebase Installation ID (FID) = ${task.result}")
+        }
+    }
+
+    private fun copyFidToClipboard() {
+        val fid = fcmFid
+        if (fid.isNullOrBlank()) {
+            Toast.makeText(this, "복사할 FID가 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Firebase Installation ID", fid))
+        Toast.makeText(this, "FID가 복사되었습니다.", Toast.LENGTH_SHORT).show()
     }
 
     private fun requestNotificationPermissionIfNeeded() {
