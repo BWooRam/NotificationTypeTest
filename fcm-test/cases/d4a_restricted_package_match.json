@@ -1,0 +1,12 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "restricted_package_name": "com.hyundaiht.fcmtest",
+      "remote_notification": {
+        "notification": { "title": "[D4-a] 패키지 일치", "body": "정상 수신 기대" }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "notification": { "title": "[C2-a] 채널 존재", "body": "HT-HOME-INTEGRATED-NOTI 채널로 표시 기대", "channel_id": "HT-HOME-INTEGRATED-NOTI" }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "notification": { "title": "[C6] 배지 카운트", "body": "notification_count=5", "notification_count": 5, "tag": "v2count", "id": 7 }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "notification": { "title": "[C2-b] 채널 없음", "body": "존재하지 않는 채널 -> fallback 동작 확인", "channel_id": "no_such_channel_v2test" }
+      }
+    }
+  }
+}

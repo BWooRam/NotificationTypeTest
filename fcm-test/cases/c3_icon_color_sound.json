@@ -1,0 +1,14 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "notification": {
+          "title": "[C3] 아이콘/색상/사운드", "body": "아이콘 tint=#FF5722, 기본 사운드",
+          "icon": "ic_launcher_foreground", "color": "#FF5722", "sound": "default"
+        }
+      }
+    }
+  }
+}
