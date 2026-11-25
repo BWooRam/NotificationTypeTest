@@ -1,0 +1,9 @@
+{
+  "info": { "name": "FCM AndroidConfigV2 Test", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "B. MutableContent", "source": { "type": "file", "path": "../fcm-v2-B-mutable.json" } },
+    { "name": "C. Notification Fields", "source": { "type": "file", "path": "../fcm-v2-C-notification-fields.json" } },
+    { "name": "D. Common Params", "source": { "type": "file", "path": "../fcm-v2-D-common.json" } },
+    { "name": "E. Environment-States", "source": { "type": "file", "path": "../fcm-v2-EF-environment.json" } }
+  ]
+}

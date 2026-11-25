@@ -1,0 +1,12 @@
+{
+  "info": { "name": "FCM AndroidConfigV2 Environment", "_postman_variable_scope": "environment" },
+  "values": [
+    { "key": "project_id", "value": "fcmtest-58cf8", "enabled": true },
+    { "key": "client_email", "value": "", "enabled": true },
+    { "key": "private_key", "value": "", "type": "secret", "enabled": true },
+    { "key": "device_token", "value": "", "enabled": true },
+    { "key": "access_token", "value": "", "type": "secret", "enabled": true },
+    { "key": "token_expires_at", "value": "", "enabled": true }
+  ],
+  "_postman_variable_scope": "environment"
+}
