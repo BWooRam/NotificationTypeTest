@@ -1,251 +1,95 @@
 package com.hyundaiht.fcmtest.service
 
-import android.content.Intent
-import android.media.AudioAttributes
-import android.media.AudioManager
-import android.media.MediaPlayer
-import android.media.Ringtone
-import android.media.RingtoneManager
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RawRes
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.NotificationResponse
 import com.google.firebase.messaging.RemoteMessage
-import com.hyundaiht.fcmtest.MainActivity
 import com.hyundaiht.fcmtest.R
-import com.hyundaiht.fcmtest.localize.LanguageManager
 import com.hyundaiht.fcmtest.manager.PushNotificationManager
-import kotlin.collections.get
 
+/**
+ * FCM AndroidConfigV2 (EAP) 클라이언트
+ *
+ * v1 과 달리 서버가 android_v2.remote_notification 을 보내면
+ * GMS Core 가 알림 posting 을 주관하고, 앱은 [onNotificationReceived] 에서
+ * 알림을 수정/억제하여 [NotificationResponse] 로 반환한다.
+ *
+ * - RemoteNotification (mutable_content=true) -> onNotificationReceived
+ * - BackgroundSync                          -> onBackgroundSyncReceived
+ * - v2 콜백 미구현 앱에는 자동으로 v1 onMessageReceived 로 폴백 (하위호환)
+ *
+ * 주의:
+ * - 20초 안에 NotificationResponse 를 반환해야 함 (초과 시 GMS Core 가 fallback 알림 표시)
+ * - 백그라운드 suppress 는 트래픽의 25% 까지만 허용 (초과 시 fallback 강제 표시)
+ */
 class MyFirebaseMessagingService : FirebaseMessagingService() {
-    private var fileId: String? = null
-    private val languageManager = LanguageManager()
-
-    // [START receive_message]
-    override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        // TODO(developer): Handle FCM messages here.
-        // Not getting messages here? See why this may be: https://goo.gl/39bRNJ
-
-        //서버에서 로컬라이징 관련 Data 내부 Notification Json로 구성
-        Log.d(javaClass.simpleName, "From: ${remoteMessage.from}")
-        Log.d(javaClass.simpleName, "Dat: ${remoteMessage.data}")
-
-
-        val pushNotificationManager = PushNotificationManager(this@MyFirebaseMessagingService)
-
-        val titleKey = remoteMessage.data["title_loc_key"]
-        val titleArg = remoteMessage.data["title_loc_args"]
-        val bodyKey = remoteMessage.data["body_loc_key"]
-        val bodyArg = remoteMessage.data["body_loc_args"]
-
-        val titleResId = resources.getIdentifier(titleKey, "string", packageName)
-        val bodyResId = resources.getIdentifier(bodyKey, "string", packageName)
-        val notificationTitle = getString(titleResId, titleArg)
-        val notificationBody = getString(bodyResId, bodyArg)
-
-        pushNotificationManager.createNotificationChannel()
-        pushNotificationManager.sendNotification(title = notificationTitle, body = notificationBody)
-
-        // Check if message contains a data payload.
-        /*if (remoteMessage.data.isNotEmpty()) {
-            Log.d(javaClass.simpleName, "Message data payload: ${remoteMessage.data}")
-
-            val builder = Config.createNotificationBuilder(this)
-            val notification = Config.createCustomNotification(this, builder, Intent())
-            NotificationManagerCompat.from(this).notify(Config.NOTI_ID_DEFAULT, notification)
-        }
-
-        // Check if message contains a notification payload.
-        remoteMessage.notification?.let {
-            Log.d(javaClass.simpleName, "Message Notification Title: ${it.title}")
-            Log.d(javaClass.simpleName, "Message Notification Body: ${it.body}")
-        }*/
-
-
-//        initRingTone()
-//        stopRing()
-//        startRing()
-
-/*        val random = Random.nextInt(0, 2)
-        fileId = when (random) {
-            0 -> MEDIA_PLAYER_ID_EMERGENCY_ENABLE
-            else -> MEDIA_PLAYER_ID_EMERGENCY_DISABLE
-        }
-
-        startMediaPlayer()
-        initMediaPlayer(R.raw.emer_enable_ok)
-        initMediaPlayer(R.raw.emer_disable_ok)*/
-        Log.d(javaClass.simpleName, "MyFirebaseMessagingService onMessageReceived Start")
-    }
-
-    companion object {
-        @JvmField
-        var ringtoneSound: Ringtone? = null
-
-        @JvmField
-        var audioManager: AudioManager? = null
-
-        @JvmField
-        val mediaPlayerHashMap = hashMapOf<String, MediaPlayer>()
-        private var soundRepeatCount = 0
-
-        const val MEDIA_PLAYER_ID1 = "media_player_id1"
-        const val MEDIA_PLAYER_ID2 = "media_player_id2"
-    }
-
-    private fun initRingTone() {
-        try {
-            if (ringtoneSound != null) {
-                stopRing()
-            }
-
-            ringtoneSound = RingtoneManager.getRingtone(
-                applicationContext,
-                RingtoneManager.getActualDefaultRingtoneUri(
-                    applicationContext,
-                    RingtoneManager.TYPE_RINGTONE
-                )
-            ).apply {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    isLooping
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    private fun startRing() {
-        try {
-            ringtoneSound!!.play()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private fun stopRing() {
-        try {
-            ringtoneSound?.stop()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private fun initMediaPlayer(@RawRes res: Int) {
-        val id = when (res) {
-            R.raw.test1 -> MEDIA_PLAYER_ID1
-            R.raw.test2 -> MEDIA_PLAYER_ID2
-            else -> return
-        }
-
-        if(mediaPlayerHashMap[id] != null)
-            return
-
-        try {
-            audioManager = getSystemService(AUDIO_SERVICE) as AudioManager?
-
-            val mediaPlayer = MediaPlayer.create(this, res)
-            mediaPlayer?.run {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .build()
-                )
-
-                setOnCompletionListener { mp -> // emergency 음원 3번 반복
-                    Log.d(
-                        this@MyFirebaseMessagingService.javaClass.simpleName,
-                        "initMediaPlayer setOnCompletionListener soundRepeatCount = $soundRepeatCount"
-                    )
-                    if (++soundRepeatCount < 3) {
-                        mp.prepareAsync()
-                    } else {
-                        releaseMediaPlayer()
-                    }
-                }
-
-                setOnPreparedListener {
-                    Log.d(
-                        this@MyFirebaseMessagingService.javaClass.simpleName,
-                        "initMediaPlayer setOnPreparedListener"
-                    )
-                    it.start()
-                }
-            }
-            mediaPlayerHashMap[id] = mediaPlayer
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private fun releaseMediaPlayer() {
-        if (soundRepeatCount <= 0) {
-            return
-        }
-
-        try {
-            Log.d(javaClass.simpleName, "releaseMediaPlayer start")
-            allRelease()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private fun stopMediaPlayer() {
-        try {
-            soundRepeatCount = 0
-            allStop()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private fun startMediaPlayer() {
-        try {
-            val currentMediaPlayer = mediaPlayerHashMap[fileId] ?: return
-
-            if (isPlay()) {
-                stopMediaPlayer()
-                currentMediaPlayer.prepareAsync()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private fun isPlay(): Boolean {
-        for (mediaPlayer in mediaPlayerHashMap.values) {
-            if (mediaPlayer.isPlaying)
-                return true
-        }
-
-        return false
-    }
-
-    private fun allStop() {
-        for (mediaPlayer in mediaPlayerHashMap.values) {
-            if (mediaPlayer.isPlaying)
-                mediaPlayer.stop()
-        }
-    }
-
-    private fun allRelease() {
-        for (mediaPlayer in mediaPlayerHashMap.values) {
-            if (mediaPlayer.isPlaying)
-                mediaPlayer.release()
-        }
-    }
 
     override fun onNewToken(token: String) {
-
+        Log.d(javaClass.simpleName, "onNewTokenV2 onNewToken = $token")
     }
 
+    /**
+     * v1 폴백 경로 확인용.
+     * android_v2 가 use_as_v1_data_message 등으로 v1 데이터 메시지로 전달되면 여기로 온다.
+     * v2 테스트 중 이 로그가 찍히면 페이로드/플래그 문제.
+     */
+    override fun onMessageReceived(message: RemoteMessage) {
+        Log.w(
+            javaClass.simpleName,
+            "!! v1 onMessageReceivedV2 fallback 호출됨 data=${message.data} notification=${message.notification}"
+        )
+    }
+
+    /**
+     * RemoteNotification (mutable_content: true) 수신.
+     * 20초 이내에 NotificationResponse 반환 필수.
+     */
+    override fun onNotificationReceived(message: RemoteMessage): NotificationResponse {
+        Log.d(javaClass.simpleName, "onNotificationReceivedV2 data = ${message.data}")
+        Log.d(javaClass.simpleName, "onNotificationReceivedV2 notification = ${message.notification}")
+
+        // 서버의 fallback notification 페이로드 (있으면 유지하는 게 기본 전략)
+        val serverNotif = message.notification
+        val title = "제목 없음"
+        val body = "제목 없음"
+
+        // 채널 보장 (v2 도 채널 생성 책임은 앱에 있음)
+        val pushManager = PushNotificationManager(this)
+        pushManager.createNotificationChannel()
+
+        val notification = NotificationCompat.Builder(
+            this,
+            PushNotificationManager.NOTI_CHANNEL_ID_DEFAULT
+        )
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+
+        // 반환된 Notification 이 서버의 fallback 알림을 대체하여 표시됨
+        return NotificationResponse.create("v2_remote_notification", message.data["id"]?.toIntOrNull() ?: 200, notification)
+    }
+
+    /**
+     * BackgroundSync 수신. 사용자 알림 표시 용도로 쓰면 안 됨 (지연/배치될 수 있음).
+     * 여기서는 데이터 동기화 트리거만 수행.
+     */
+    override fun onBackgroundSyncReceived(message: RemoteMessage) {
+        Log.d(javaClass.simpleName, "onBackgroundSyncReceivedV2 data = ${message.data}")
+        val syncAction = message.data["sync_action"]
+        // TODO: 서버 상태 동기화 / 캐시 갱신 등 수행
+        Log.d(javaClass.simpleName, "syncAction = $syncAction")
+        // 실행 종료 -> GMS Core 가 메시지 처리 완료로 간주하고 unbind
+    }
+
+    /**
+     * FCM 이 대기 중 메시지를 삭제한 경우 (장기 미접속, 서버 큐 초과 등).
+     * 전체 동기화 재수행 권장.
+     */
+    override fun onDeletedMessages() {
+        Log.d(javaClass.simpleName, "onDeletedMessagesV2 - 전체 동기화 권장")
+    }
 }

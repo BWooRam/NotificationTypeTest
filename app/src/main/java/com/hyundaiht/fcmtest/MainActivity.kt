@@ -125,6 +125,13 @@ class MainActivity : ComponentActivity() {
                         }
 
                         TextWithButton(
+                            "이미지 알림 (BigPicture / LargeIcon / Messaging / Media / Custom) - 실행"
+                        ) {
+                            val intent = Intent(this@MainActivity, ImageNotificationActivity::class.java)
+                            startActivity(intent)
+                        }
+
+                        TextWithButton(
                             "실시간 업데이트 알림 (Progress / Live Updates) - 실행"
                         ) {
                             val intent = Intent(this@MainActivity, LiveUpdateActivity::class.java)
