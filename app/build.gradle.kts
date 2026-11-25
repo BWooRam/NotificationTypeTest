@@ -9,7 +9,17 @@ android {
     namespace = "com.hyundaiht.fcmtest"
     compileSdk = 37
 
-    // FCM v2 (AndroidConfigV2 EAP) 단일 테스트 - flavor 제거 후 앱 전체를 v2 로 전환
+    // FCM 클라이언트 구분: v1 (기존 onMessageReceived) / v2 (AndroidConfigV2 EAP)
+    flavorDimensions += "fcm"
+    productFlavors {
+        create("v1") {
+            dimension = "fcm"
+        }
+        create("v2") {
+            dimension = "fcm"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.hyundaiht.fcmtest"
         minSdk = 28
@@ -59,9 +69,14 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    //Firebase : AndroidConfigV2 EAP (onNotificationReceived / onBackgroundSyncReceived)
+    //Firebase - v1 : 기존 BoM 방식 (onMessageReceived)
+    add("v1Implementation", platform(libs.firebase.bom))
+    add("v1Implementation", libs.firebase.messaging)
+    add("v1Implementation", libs.firebase.analytics)
+
+    //Firebase - v2 : AndroidConfigV2 EAP (onNotificationReceived / onBackgroundSyncReceived)
     //BoM의 messaging 버전을 쓰지 않고 EAP 26.1.0-eap01 (로컬 m2repository) 를 명시
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.messaging.eap)
-    implementation(libs.firebase.analytics)
+    add("v2Implementation", platform(libs.firebase.bom))
+    add("v2Implementation", libs.firebase.messaging.eap)
+    add("v2Implementation", libs.firebase.analytics)
 }
