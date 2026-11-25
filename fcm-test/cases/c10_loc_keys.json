@@ -1,0 +1,14 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "notification": {
+          "title_loc_key": "app_name", "title_loc_args": [],
+          "body": "[C10] loc_key 테스트 (title은 app_name 리소스 사용)"
+        }
+      }
+    }
+  }
+}

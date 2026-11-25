@@ -1,0 +1,13 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "data": { "test_case": "b3" },
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "mutable_content": true,
+        "notification": { "title": "[B3] suppress 테스트", "body": "앱이 suppress() 반환시 미표시되어야 함" }
+      }
+    }
+  }
+}

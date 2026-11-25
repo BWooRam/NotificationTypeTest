@@ -1,0 +1,12 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "remote_notification": {
+        "mutable_content": false,
+        "notification": { "title": "[B1] mutable=false", "body": "GMS Core 직접 표시. onNotificationReceived 미호출 기대" }
+      }
+    }
+  }
+}

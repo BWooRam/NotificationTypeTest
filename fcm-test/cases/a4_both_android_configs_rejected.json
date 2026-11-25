@@ -1,0 +1,11 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android": { "notification": { "title": "[A4] v1 config", "body": "android_v2와 동시 전송 -> 400 거부 기대" } },
+    "android_v2": {
+      "remote_notification": {
+        "notification": { "title": "[A4] v2 config", "body": "android와 동시 전송 -> 400 거부 기대" }
+      }
+    }
+  }
+}

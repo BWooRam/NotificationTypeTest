@@ -1,0 +1,10 @@
+{
+  "message": {
+    "token": "__TOKEN__",
+    "android_v2": {
+      "ttl": "3600s",
+      "data": { "key1": "value1", "key2": "value2" },
+      "background_sync": {}
+    }
+  }
+}
