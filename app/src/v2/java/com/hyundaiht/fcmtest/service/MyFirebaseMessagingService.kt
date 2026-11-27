@@ -47,13 +47,23 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 20초 이내에 NotificationResponse 반환 필수.
      */
     override fun onNotificationReceived(message: RemoteMessage): NotificationResponse {
-        Log.d(javaClass.simpleName, "onNotificationReceivedV2 pid=${android.os.Process.myPid()} data = ${message.data}")
-        Log.d(javaClass.simpleName, "onNotificationReceivedV2 notification = ${message.notification}")
+        val testCase = message.data["test_case"]
+        Log.d(javaClass.simpleName, "onNotificationReceivedV2 pid=${android.os.Process.myPid()} testCase=$testCase data = ${message.data}")
+
+        // 백업 Notification 테스트 분기 (Confluence 문서 4) 섹션)
+        when (testCase) {
+            // 조건 2: 20초 초과 -> GMS가 백업 알림 게시해야 함
+            "b4" -> Thread.sleep(25_000)
+            // 조건 3: 처리 중 크래시 -> 백업 경로
+            "crash" -> throw IllegalStateException("백업 알림 테스트용 의도적 크래시")
+            // 조건 4: 억제 -> 백그라운드 25% 한도 초과 시 백업 게시
+            "b3" -> return NotificationResponse.suppress()
+        }
 
         // 서버의 fallback notification 페이로드 (있으면 유지하는 게 기본 전략)
         val serverNotif = message.notification
-        val title = "제목 없음"
-        val body = "제목 없음"
+        val title = "[앱렌더] " + (serverNotif?.title ?: "제목 없음")
+        val body = serverNotif?.body ?: "내용 없음"
 
         // 채널 보장 (v2 도 채널 생성 책임은 앱에 있음)
         val pushManager = PushNotificationManager(this)
