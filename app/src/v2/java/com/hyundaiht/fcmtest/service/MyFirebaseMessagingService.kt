@@ -53,7 +53,13 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // 백업 Notification 테스트 분기 (Confluence 문서 4) 섹션)
         when (testCase) {
             // 조건 2: 20초 초과 -> GMS가 백업 알림 게시해야 함
-            "b4" -> Thread.sleep(25_000)
+            // delay_seconds 로 지연 시간 제어 (Postman 페이로드에서 조절, 기본 25초)
+            "b4" -> {
+                val delaySec = message.data["delay_seconds"]?.toLongOrNull() ?: 25L
+                Log.d(javaClass.simpleName, "b4 timeout test: $delaySec 초 지연 시작")
+                Thread.sleep(delaySec * 1000)
+                Log.d(javaClass.simpleName, "b4 timeout test: $delaySec 초 지연 끝, 응답 반환")
+            }
             // 조건 3: 처리 중 크래시 -> 백업 경로
             "crash" -> throw IllegalStateException("백업 알림 테스트용 의도적 크래시")
             // 조건 4: 억제 -> 백그라운드 25% 한도 초과 시 백업 게시
