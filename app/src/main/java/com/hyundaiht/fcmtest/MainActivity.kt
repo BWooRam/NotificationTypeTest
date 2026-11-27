@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(tag, "onCreate pid=${android.os.Process.myPid()} uid=${android.os.Process.myUid()}")
         requestNotificationPermissionIfNeeded()
         pushManager.createNotificationChannel()
         enableEdgeToEdge()

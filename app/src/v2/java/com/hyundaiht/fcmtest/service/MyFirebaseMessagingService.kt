@@ -26,7 +26,7 @@ import com.hyundaiht.fcmtest.manager.PushNotificationManager
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
-        Log.d(javaClass.simpleName, "onNewTokenV2 onNewToken = $token")
+        Log.d(javaClass.simpleName, "onNewTokenV2 pid=${android.os.Process.myPid()} onNewToken = $token")
     }
 
     /**
@@ -37,7 +37,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         Log.w(
             javaClass.simpleName,
-            "!! v1 onMessageReceivedV2 fallback 호출됨 data=${message.data} notification=${message.notification}"
+            "onMessageReceivedV2 fallback pid=${android.os.Process.myPid()} 호출됨 data=${message.data} notification=${message.notification}"
         )
     }
 
@@ -46,7 +46,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 20초 이내에 NotificationResponse 반환 필수.
      */
     override fun onNotificationReceived(message: RemoteMessage): NotificationResponse {
-        Log.d(javaClass.simpleName, "onNotificationReceivedV2 data = ${message.data}")
+        Log.d(javaClass.simpleName, "onNotificationReceivedV2 pid=${android.os.Process.myPid()} data = ${message.data}")
         Log.d(javaClass.simpleName, "onNotificationReceivedV2 notification = ${message.notification}")
 
         // 서버의 fallback notification 페이로드 (있으면 유지하는 게 기본 전략)
@@ -78,7 +78,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 여기서는 데이터 동기화 트리거만 수행.
      */
     override fun onBackgroundSyncReceived(message: RemoteMessage) {
-        Log.d(javaClass.simpleName, "onBackgroundSyncReceivedV2 data = ${message.data}")
+        Log.d(javaClass.simpleName, "onBackgroundSyncReceivedV2 pid=${android.os.Process.myPid()} data = ${message.data}")
         val syncAction = message.data["sync_action"]
         // TODO: 서버 상태 동기화 / 캐시 갱신 등 수행
         Log.d(javaClass.simpleName, "syncAction = $syncAction")
