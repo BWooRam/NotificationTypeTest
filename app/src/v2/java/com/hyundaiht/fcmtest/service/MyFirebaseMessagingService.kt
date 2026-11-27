@@ -1,5 +1,6 @@
 package com.hyundaiht.fcmtest.service
 
+import android.app.PendingIntent
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -58,6 +59,15 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val pushManager = PushNotificationManager(this)
         pushManager.createNotificationChannel()
 
+        // 알림 탭 -> 앱 실행 (contentIntent 없으면 탭해도 아무 동작 없음)
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+        val contentIntent = PendingIntent.getActivity(
+            this,
+            0,
+            launchIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
         val notification = NotificationCompat.Builder(
             this,
             PushNotificationManager.NOTI_CHANNEL_ID_DEFAULT
@@ -65,6 +75,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(body)
+            .setContentIntent(contentIntent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
