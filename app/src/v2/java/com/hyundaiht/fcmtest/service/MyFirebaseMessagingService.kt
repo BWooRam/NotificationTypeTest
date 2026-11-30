@@ -36,14 +36,14 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onCreate() {
         super.onCreate()
         // [PID 비교 포인트] 콜드스타트 시 여기 로그의 PID가 새로 찍힘 (Start proc과 동일)
-        Log.d(javaClass.simpleName, "[PID $pid()] 서비스 onCreate - FCM 프로세스 시작/재사용 지점")
+        Log.d(javaClass.simpleName, "[PID ${pid()}] 서비스 onCreate - FCM 프로세스 시작/재사용 지점")
         // FID 조회 (이중 게시 검증용: 앱 렌더/백업 시점의 등록 식별)
         com.google.firebase.installations.FirebaseInstallations.getInstance()
             .id
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     cachedFid = task.result
-                    Log.d(javaClass.simpleName, "[PID $pid()] FID 조회 완료 fid=${task.result}")
+                    Log.d(javaClass.simpleName, "[PID ${pid()}] FID 조회 완료 fid=${task.result}")
                 } else {
                     Log.w(javaClass.simpleName, "FID 조회 실패: ${task.exception}")
                 }
@@ -51,7 +51,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     override fun onNewToken(token: String) {
-        Log.d(javaClass.simpleName, "[PID $pid()] onNewToken fid=$cachedFid token=$token")
+        Log.d(javaClass.simpleName, "[PID ${pid()}] onNewToken fid=$cachedFid token=$token")
     }
 
     /**
@@ -62,7 +62,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         Log.w(
             javaClass.simpleName,
-            "[PID $pid()] onMessageReceived v1 fallback 호출됨 data=${message.data} notification=${message.notification}"
+            "[PID ${pid()}] onMessageReceived v1 fallback 호출됨 data=${message.data} notification=${message.notification}"
         )
     }
 
@@ -74,7 +74,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val testCase = message.data["test_case"]
         Log.d(
             javaClass.simpleName,
-            "onNotificationReceivedV2 [PID $pid()] fid=$cachedFid msgId=${message.messageId} testCase=$testCase data=${message.data}"
+            "onNotificationReceivedV2 [PID ${pid()}] fid=$cachedFid msgId=${message.messageId} testCase=$testCase data=${message.data}"
         )
 
         // 백업 Notification 테스트 분기 (Confluence 문서 4) 섹션)
@@ -83,15 +83,15 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             // delay_seconds 로 지연 시간 제어 (Postman 페이로드에서 조절, 기본 25초)
             "timeout" -> {
                 val delaySec = message.data["delay_seconds"]?.toLongOrNull() ?: 25L
-                Log.d(javaClass.simpleName, "[PID $pid()] timeout test: ${delaySec}초 지연 시작")
+                Log.d(javaClass.simpleName, "[PID ${pid()}] timeout test: ${delaySec}초 지연 시작")
                 Thread.sleep(delaySec * 1000)
-                Log.d(javaClass.simpleName, "[PID $pid()] timeout test: ${delaySec}초 지연 끝, 응답 반환")
+                Log.d(javaClass.simpleName, "[PID ${pid()}] timeout test: ${delaySec}초 지연 끝, 응답 반환")
             }
             // 조건 3: 처리 중 크래시 -> 백업 경로
             "crash" -> throw IllegalStateException("백업 알림 테스트용 의도적 크래시")
             // 조건 4: 억제 -> 백그라운드 25% 한도 초과 시 백업 게시
             "suppress" -> {
-                Log.d(javaClass.simpleName, "[PID $pid()] 응답 반환: suppress() - 알림 미표시 요청")
+                Log.d(javaClass.simpleName, "[PID ${pid()}] 응답 반환: suppress() - 알림 미표시 요청")
                 return NotificationResponse.suppress()
             }
         }
@@ -129,7 +129,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // 반환된 Notification 이 서버의 fallback 알림을 대체하여 표시됨
         val tag = "v2_remote_notification"
         val id = message.data["id"]?.toIntOrNull() ?: 200
-        Log.d(javaClass.simpleName, "[PID $pid()] 응답 반환: create(tag=$tag, id=$id, [앱렌더]) fid=$cachedFid")
+        Log.d(javaClass.simpleName, "[PID ${pid()}] 응답 반환: create(tag=$tag, id=$id, [앱렌더]) fid=$cachedFid")
         return NotificationResponse.create(tag, id, notification)
     }
 
@@ -138,7 +138,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 여기서는 데이터 동기화 트리거만 수행.
      */
     override fun onBackgroundSyncReceived(message: RemoteMessage) {
-        Log.d(javaClass.simpleName, "[PID $pid()] onBackgroundSyncReceived fid=$cachedFid msgId=${message.messageId} data = ${message.data}")
+        Log.d(javaClass.simpleName, "[PID ${pid()}] onBackgroundSyncReceived fid=$cachedFid msgId=${message.messageId} data = ${message.data}")
         val syncAction = message.data["sync_action"]
         // TODO: 서버 상태 동기화 / 캐시 갱신 등 수행
         Log.d(javaClass.simpleName, "syncAction = $syncAction")
@@ -150,6 +150,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 전체 동기화 재수행 권장.
      */
     override fun onDeletedMessages() {
-        Log.d(javaClass.simpleName, "[PID $pid()] onDeletedMessages - 전체 동기화 권장")
+        Log.d(javaClass.simpleName, "[PID ${pid()}] onDeletedMessages - 전체 동기화 권장")
     }
 }
