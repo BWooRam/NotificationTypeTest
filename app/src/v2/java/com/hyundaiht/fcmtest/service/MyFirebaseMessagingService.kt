@@ -49,9 +49,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      */
     override fun onNotificationReceived(message: RemoteMessage): NotificationResponse {
         val testCase = message.data["test_case"]
+        val uid = message.data["uid"]
         Log.d(
             javaClass.simpleName,
-            "onNotificationReceivedV2 [PID ${pid()}] msgId=${message.messageId} testCase=$testCase data=${message.data}"
+            "onNotificationReceivedV2 [PID ${pid()}] uid=$uid msgId=${message.messageId} testCase=$testCase data=${message.data}"
         )
 
         // 백업 Notification 테스트 분기 (Confluence 문서 4) 섹션)
@@ -60,15 +61,15 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             // delay_seconds 로 지연 시간 제어 (Postman 페이로드에서 조절, 기본 25초)
             "timeout" -> {
                 val delaySec = message.data["delay_seconds"]?.toLongOrNull() ?: 25L
-                Log.d(javaClass.simpleName, "[PID ${pid()}] timeout test: ${delaySec}초 지연 시작")
+                Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid timeout test: ${delaySec}초 지연 시작")
                 Thread.sleep(delaySec * 1000)
-                Log.d(javaClass.simpleName, "[PID ${pid()}] timeout test: ${delaySec}초 지연 끝, 응답 반환")
+                Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid timeout test: ${delaySec}초 지연 끝, 응답 반환")
             }
             // 조건 3: 처리 중 크래시 -> 백업 경로
             "crash" -> throw IllegalStateException("백업 알림 테스트용 의도적 크래시")
             // 조건 4: 억제 -> 백그라운드 25% 한도 초과 시 백업 게시
             "suppress" -> {
-                Log.d(javaClass.simpleName, "[PID ${pid()}] 응답 반환: suppress() - 알림 미표시 요청")
+                Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid 응답 반환: suppress() - 알림 미표시 요청")
                 return NotificationResponse.suppress()
             }
         }
@@ -97,7 +98,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
-            .setContentText(body)
+            .setContentText("$body • uid=$uid")
             .setContentIntent(contentIntent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -106,7 +107,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // 반환된 Notification 이 서버의 fallback 알림을 대체하여 표시됨
         val tag = "v2_remote_notification"
         val id = message.data["id"]?.toIntOrNull() ?: 200
-        Log.d(javaClass.simpleName, "응답 반환: create(tag=$tag, id=$id, [앱렌더]) [PID ${pid()}]")
+        Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid 응답 반환: create(tag=$tag, id=$id, [앱렌더])")
+        return NotificationResponse.create(tag, id, notification)
         return NotificationResponse.create(tag, id, notification)
     }
 
@@ -115,7 +117,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 여기서는 데이터 동기화 트리거만 수행.
      */
     override fun onBackgroundSyncReceived(message: RemoteMessage) {
-        Log.d(javaClass.simpleName, "[PID ${pid()}] onBackgroundSyncReceived msgId=${message.messageId} data = ${message.data}")
+        val uid = message.data["uid"]
+        Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid onBackgroundSyncReceived msgId=${message.messageId} data = ${message.data}")
         val syncAction = message.data["sync_action"]
         // TODO: 서버 상태 동기화 / 캐시 갱신 등 수행
         Log.d(javaClass.simpleName, "syncAction = $syncAction")
