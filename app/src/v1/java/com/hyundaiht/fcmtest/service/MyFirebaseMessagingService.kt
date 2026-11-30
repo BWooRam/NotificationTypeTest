@@ -32,6 +32,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         Log.d(javaClass.simpleName, "Dat: ${remoteMessage.data}")
 
 
+/*
         val pushNotificationManager = PushNotificationManager(this@MyFirebaseMessagingService)
 
         val titleKey = remoteMessage.data["title_loc_key"]
@@ -46,6 +47,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         pushNotificationManager.createNotificationChannel()
         pushNotificationManager.sendNotification(title = notificationTitle, body = notificationBody)
+*/
 
         // Check if message contains a data payload.
         /*if (remoteMessage.data.isNotEmpty()) {
