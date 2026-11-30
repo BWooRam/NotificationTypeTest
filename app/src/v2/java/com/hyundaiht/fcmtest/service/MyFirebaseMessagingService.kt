@@ -26,8 +26,29 @@ import com.hyundaiht.fcmtest.manager.PushNotificationManager
  */
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
+    companion object {
+        // 프로세스 내에서 1회 조회 후 캐시 (서비스 인스턴스가 재생성돼도 유지)
+        var cachedFid: String? = null
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        Log.d(javaClass.simpleName, "onCreate pid=${android.os.Process.myPid()}")
+        // FID 조회 (이중 게시 검증용: 앱 렌더/백업 시점의 등록 식별)
+        com.google.firebase.installations.FirebaseInstallations.getInstance()
+            .id
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    cachedFid = task.result
+                    Log.d(javaClass.simpleName, "FID 조회 완료 pid=${android.os.Process.myPid()} fid=${task.result}")
+                } else {
+                    Log.w(javaClass.simpleName, "FID 조회 실패: ${task.exception}")
+                }
+            }
+    }
+
     override fun onNewToken(token: String) {
-        Log.d(javaClass.simpleName, "onNewTokenV2 pid=${android.os.Process.myPid()} onNewToken = $token")
+        Log.d(javaClass.simpleName, "onNewTokenV2 pid=${android.os.Process.myPid()} fid=$cachedFid onNewToken = $token")
     }
 
     /**
@@ -48,22 +69,25 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      */
     override fun onNotificationReceived(message: RemoteMessage): NotificationResponse {
         val testCase = message.data["test_case"]
-        Log.d(javaClass.simpleName, "onNotificationReceivedV2 pid=${android.os.Process.myPid()} testCase=$testCase data = ${message.data}")
+        Log.d(
+            javaClass.simpleName,
+            "onNotificationReceivedV2 pid=${android.os.Process.myPid()} fid=$cachedFid msgId=${message.messageId} testCase=$testCase data=${message.data}"
+        )
 
         // 백업 Notification 테스트 분기 (Confluence 문서 4) 섹션)
         when (testCase) {
             // 조건 2: 20초 초과 -> GMS가 백업 알림 게시해야 함
             // delay_seconds 로 지연 시간 제어 (Postman 페이로드에서 조절, 기본 25초)
-            "b4" -> {
+            "timeout" -> {
                 val delaySec = message.data["delay_seconds"]?.toLongOrNull() ?: 25L
-                Log.d(javaClass.simpleName, "b4 timeout test: $delaySec 초 지연 시작")
+                Log.d(javaClass.simpleName, "timeout test: $delaySec 초 지연 시작")
                 Thread.sleep(delaySec * 1000)
-                Log.d(javaClass.simpleName, "b4 timeout test: $delaySec 초 지연 끝, 응답 반환")
+                Log.d(javaClass.simpleName, "timeout test: $delaySec 초 지연 끝, 응답 반환")
             }
             // 조건 3: 처리 중 크래시 -> 백업 경로
             "crash" -> throw IllegalStateException("백업 알림 테스트용 의도적 크래시")
             // 조건 4: 억제 -> 백그라운드 25% 한도 초과 시 백업 게시
-            "b3" -> return NotificationResponse.suppress()
+            "suppress" -> return NotificationResponse.suppress()
         }
 
         // 서버의 fallback notification 페이로드 (있으면 유지하는 게 기본 전략)
@@ -97,7 +121,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .build()
 
         // 반환된 Notification 이 서버의 fallback 알림을 대체하여 표시됨
-        return NotificationResponse.create("v2_remote_notification", message.data["id"]?.toIntOrNull() ?: 200, notification)
+        val tag = "v2_remote_notification"
+        val id = message.data["id"]?.toIntOrNull() ?: 200
+        Log.d(javaClass.simpleName, "응답 반환: create(tag=$tag, id=$id, [앱렌더]) fid=$cachedFid")
+        return NotificationResponse.create(tag, id, notification)
     }
 
     /**
@@ -105,7 +132,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      * 여기서는 데이터 동기화 트리거만 수행.
      */
     override fun onBackgroundSyncReceived(message: RemoteMessage) {
-        Log.d(javaClass.simpleName, "onBackgroundSyncReceivedV2 pid=${android.os.Process.myPid()} data = ${message.data}")
+        Log.d(javaClass.simpleName, "onBackgroundSyncReceivedV2 pid=${android.os.Process.myPid()} fid=$cachedFid msgId=${message.messageId} data = ${message.data}")
         val syncAction = message.data["sync_action"]
         // TODO: 서버 상태 동기화 / 캐시 갱신 등 수행
         Log.d(javaClass.simpleName, "syncAction = $syncAction")
