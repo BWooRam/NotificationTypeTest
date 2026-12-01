@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+fcm-test/.apikey
+fcm-test/node_modules/
+fcm-test/logcat-capture.log

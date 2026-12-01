@@ -104,12 +104,21 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setAutoCancel(true)
             .build()
 
-        // 반환된 Notification 이 서버의 fallback 알림을 대체하여 표시됨
+        // [이중 게시 방지] return create() 대신 manager 게시 경로 사용
+        // - postNow는 매번 checkActive()로 타임아웃(마감시각) 초과를 감지해 예외를 던짐
+        // - 지각 시 예외를 catch하여 게시를 생략 → 백업(GMS)만 표시되어 이중 게시 방지
         val tag = "v2_remote_notification"
         val id = message.data["id"]?.toIntOrNull() ?: 200
-        Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid 응답 반환: create(tag=$tag, id=$id, [앱렌더])")
-        return NotificationResponse.create(tag, id, notification)
-        return NotificationResponse.create(tag, id, notification)
+        return try {
+            val manager = getFcmNotificationManager(message)
+            manager.postNow(tag, id, notification)
+            Log.d(javaClass.simpleName, "[PID ${pid()}] uid=$uid manager.postNow 성공 - 앱렌더 게시")
+            manager.finished()
+        } catch (e: IllegalStateException) {
+            Log.w(javaClass.simpleName, "[PID ${pid()}] uid=$uid manager.postNow 거부 - ${e.message}")
+            Log.w(javaClass.simpleName, "[PID ${pid()}] uid=$uid 지각 판정: 백업은 GMS가 이미 게시, 앱 게시 생략")
+            NotificationResponse.suppress()
+        }
     }
 
     /**
